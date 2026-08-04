@@ -27,13 +27,15 @@
 
 static const char *TAG = "MABUTRACE";
 
+#define MAX_TASKS (32)
+
 static void* profiler_entries = NULL;
 static volatile size_t entries_start_index = 0;
 static volatile size_t entries_next_index = 0;
 static volatile portMUX_TYPE profiler_index_mutex = portMUX_INITIALIZER_UNLOCKED;
 static volatile uint16_t link_index = 0;
 static volatile portMUX_TYPE link_index_mutex = portMUX_INITIALIZER_UNLOCKED;
-static volatile TaskHandle_t task_handles[16];
+static volatile TaskHandle_t task_handles[MAX_TASKS];
 static volatile uint8_t type_sizes[8];
 static volatile bool tracing_enabled = false;
 static volatile bool trace_interrupts_within_interrupted_tasks = false;
@@ -131,7 +133,7 @@ static inline uint8_t IRAM_ATTR get_current_task_id() {
   if (!handle) {
     return 0;
   } else {
-    for (uint8_t i = 1; i < 16; i++) {
+    for (uint8_t i = 1; i < MAX_TASKS; i++) {
       TaskHandle_t* handle_i = &task_handles[i];
       if (!*handle_i) {
         *handle_i = handle;
